@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  min-height:100vh;
+  background:linear-gradient(135deg,#fce4ec 0%,#f8bbd0 30%,#f3e5f5 70%,#fce4ec 100%);
+  font-family:'Quicksand',sans-serif;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px; overflow-x:hidden; position:relative;
+}
+#cover {
+  position:fixed; inset:0;
+  background:linear-gradient(135deg,#f48fb1,#ce93d8,#f48fb1);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:999; cursor:pointer;
+  transition:opacity 0.9s, transform 0.9s;
+}
+#cover.hide { opacity:0; transform:scale(1.1); pointer-events:none; }
+.gift { font-size:100px; animation:gb 1.3s ease-in-out infinite alternate; }
+@keyframes gb { from{transform:rotate(-6deg) scale(1) translateY(0)} to{transform:rotate(6deg) scale(1.1) translateY(-16px)} }
+.ctxt { font-family:'Playfair Display',serif; font-style:italic; font-size:26px; color:#fff; text-align:center; margin-top:20px; text-shadow:0 2px 12px rgba(173,20,87,0.3); padding:0 20px; }
+.hint { margin-top:18px; font-size:12px; font-weight:700; color:#fff; letter-spacing:3px; text-transform:uppercase; animation:bl 1.4s ease-in-out infinite; }
+@keyframes bl { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.mnote { margin-top:8px; font-size:13px; color:rgba(255,255,255,0.8); }
+
+.cp { position:fixed; top:-20px; animation:fall linear infinite; pointer-events:none; z-index:0; }
+@keyframes fall { to{top:110vh; transform:rotate(720deg) translateX(60px); opacity:0.1} }
+
+.card {
+  background:rgba(255,255,255,0.9); border-radius:32px;
+  border:2px solid rgba(255,182,193,0.5); padding:44px 36px;
+  max-width:500px; width:100%; text-align:center; z-index:10;
+  box-shadow:0 20px 60px rgba(255,105,135,0.15);
+  opacity:0; transform:scale(0.85) translateY(30px);
+  transition:opacity 0.7s ease 0.3s, transform 0.7s ease 0.3s;
+}
+.card.on { opacity:1; transform:none; }
+.eburst { font-size:52px; display:block; margin-bottom:10px; animation:bc 1.2s ease-in-out infinite alternate; }
+@keyframes bc { from{transform:translateY(0) scale(1)} to{transform:translateY(-12px) scale(1.08)} }
+.tag { display:inline-block; background:linear-gradient(135deg,#f48fb1,#ce93d8); color:#fff; font-size:12px; font-weight:700; letter-spacing:3px; text-transform:uppercase; padding:6px 18px; border-radius:50px; margin-bottom:16px; }
+h1 { font-family:'Playfair Display',serif; font-size:42px; color:#c2185b; line-height:1.2; margin-bottom:6px; }
+h1 em { font-style:italic; color:#ad1457; }
+.sub { font-size:15px; color:#e91e63; font-weight:500; margin-bottom:20px; opacity:0.85; }
+.bals { display:flex; justify-content:center; gap:14px; font-size:30px; margin:16px 0; }
+.bals span { display:inline-block; animation:sw 3s ease-in-out infinite alternate; }
+.bals span:nth-child(2){animation-duration:2.4s;animation-direction:alternate-reverse}
+.bals span:nth-child(3){animation-duration:3.6s}
+@keyframes sw { from{transform:rotate(-4deg) translateY(0)} to{transform:rotate(4deg) translateY(-6px)} }
+.div { display:flex; align-items:center; gap:10px; margin:18px 0; }
+.div::before,.div::after { content:''; flex:1; height:1px; background:linear-gradient(to right,transparent,#f48fb1,transparent); }
+.msgb { background:linear-gradient(135deg,rgba(252,228,236,0.6),rgba(243,229,245,0.6)); border-radius:20px; padding:20px 22px; margin-bottom:20px; border:1px solid rgba(244,143,177,0.3); }
+.msgb p { font-family:'Playfair Display',serif; font-size:15px; color:#880e4f; line-height:1.85; font-style:italic; }
+.cta { background:linear-gradient(135deg,#f48fb1,#ce93d8); color:#fff; font-family:'Quicksand',sans-serif; font-size:15px; font-weight:700; letter-spacing:1px; padding:14px 32px; border-radius:50px; border:none; cursor:pointer; box-shadow:0 6px 24px rgba(244,143,177,0.4); transition:transform 0.2s,box-shadow 0.2s; }
+.cta:hover { transform:translateY(-3px) scale(1.04); }
+
+/* PLAYER */
+#player { display:none; margin-top:18px; background:linear-gradient(135deg,rgba(252,228,236,0.85),rgba(243,229,245,0.85)); border-radius:20px; padding:18px 20px; border:1px solid rgba(244,143,177,0.35); animation:fu 0.5s ease; }
+#player.on { display:block; }
+@keyframes fu { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+.plbl { font-size:11px; color:#e91e63; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:5px; }
+.psong { font-family:'Playfair Display',serif; font-size:15px; font-style:italic; color:#880e4f; margin-bottom:12px; }
+.prow { display:flex; align-items:center; gap:12px; }
+.ppb { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#f48fb1,#ce93d8); border:none; cursor:pointer; font-size:17px; display:flex; align-items:center; justify-content:center; color:#fff; box-shadow:0 4px 14px rgba(244,143,177,0.4); transition:transform 0.15s; flex-shrink:0; }
+.ppb:hover { transform:scale(1.1); }
+.pw { flex:1; display:flex; flex-direction:column; gap:4px; }
+.pbg { height:5px; background:rgba(244,143,177,0.25); border-radius:10px; overflow:hidden; cursor:pointer; }
+.pf { height:100%; background:linear-gradient(90deg,#f48fb1,#ce93d8); border-radius:10px; width:0%; transition:width 0.5s linear; }
+.tr { display:flex; justify-content:space-between; font-size:11px; color:#e91e63; opacity:0.7; }
+.eq { display:flex; align-items:flex-end; gap:3px; height:22px; }
+.eqb { width:4px; background:linear-gradient(to top,#f48fb1,#ce93d8); border-radius:2px; animation:ea 0.5s ease-in-out infinite alternate; }
+.eqb:nth-child(1){height:8px;animation-delay:0s}.eqb:nth-child(2){height:16px;animation-delay:.1s}.eqb:nth-child(3){height:12px;animation-delay:.2s}.eqb:nth-child(4){height:18px;animation-delay:.05s}.eqb:nth-child(5){height:10px;animation-delay:.15s}
+@keyframes ea { from{transform:scaleY(0.3)} to{transform:scaleY(1)} }
+.eqb.p { animation-play-state:paused; }
+
+#ty { display:none; font-family:'Playfair Display',serif; font-style:italic; color:#c2185b; font-size:16px; margin-top:14px; animation:fu 0.5s ease; }
+.foot { margin-top:16px; font-size:12px; color:#e991b0; font-weight:500; }
+</style>
+</head>
+<body>
+
+<div id="cover" onclick="openIt()">
+  <div class="gift">🎁</div>
+  <div class="ctxt">Sindhu, This is for you....</div>
+  <div class="hint">✨ Tap to Open ✨</div>
+</div>
+
+<div class="card" id="card">
+  <span class="eburst">🎂</span>
+  <div class="tag">🎉 Surprise! 🎉</div>
+  <h1>Happy Birthday,<br><em>Sindhu!</em></h1>
+  <p class="sub">Today is all about you!! 👑</p>
+  <div class="bals"><span>🎈</span><span>🎀</span><span>🎈</span></div>
+  <div class="div">🌸</div>
+  <div class="msgb">
+    <p>"You're not just a year older — you're a year more fabulous, more loved, and more amazing. Wishing you a day filled with laughter, love, cake, and all things wonderful! 🌷"</p>
+  </div>
+  <button class="cta" onclick="celebrate()">💖 Tap to Celebrate! 💖</button>
+
+ 
+  <div id="ty">Happy Birthday Once Again Cutee Girl!! 🥰🌸🎊</div>
+</div>
+
+<script>
+const cols = ['#f48fb1','#ce93d8','#fff176','#a5d6a7','#80deea','#ffcc80'];
+let isPlaying = false;
+
+// Build audio using Web Audio API — generates a beautiful waltz melody (Perfect-inspired)
+let actx = null;
+let masterGain = null;
+let songStartTime = 0;
+let songPauseOffset = 0;
+let animFrame = null;
+let scheduledNodes = [];
+
+function initAudio() {
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  masterGain = actx.createGain();
+  masterGain.gain.value = 0.35;
+  masterGain.connect(actx.destination);
+}
+
+// Notes: frequency map
+const NOTE = {
+  C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392, A4:440, B4:493.88,
+  C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880,
+  Ab4:415.30, Bb4:466.16, Eb4:311.13, Gb4:369.99, Db5:554.37, Bb3:233.08, F3:174.61, G3:196, Ab3:207.65
+};
+
+// Perfect by Ed Sheeran — simplified melody in Ab major
+const melody = [
+  // Intro / Verse feel
+  {n:'Eb4',d:0.5},{n:'F4',d:0.5},{n:'Ab4',d:1},{n:'Ab4',d:0.5},{n:'Bb4',d:0.5},{n:'Ab4',d:1},
+  {n:'F4',d:0.5},{n:'Eb4',d:0.5},{n:'C4',d:1.5},{n:null,d:0.5},
+  {n:'Eb4',d:0.5},{n:'F4',d:0.5},{n:'Ab4',d:1},{n:'Ab4',d:0.5},{n:'Bb4',d:0.5},{n:'Ab4',d:1},
+  {n:'F4',d:1},{n:'Eb4',d:0.5},{n:'C4',d:1.5},{n:null,d:0.5},
+  // Chorus feel
+  {n:'Ab4',d:0.5},{n:'Ab4',d:0.5},{n:'Ab4',d:0.5},{n:'Bb4',d:0.5},{n:'C5',d:1},{n:'Bb4',d:0.5},{n:'Ab4',d:0.5},
+  {n:'F4',d:1},{n:'Eb4',d:1},{n:null,d:0.5},
+  {n:'Ab4',d:0.5},{n:'Ab4',d:0.5},{n:'Bb4',d:0.5},{n:'C5',d:0.5},{n:'Eb5',d:1},{n:'C5',d:0.5},{n:'Bb4',d:0.5},
+  {n:'Ab4',d:2},{n:null,d:0.5},
+  // Repeat
+  {n:'Eb4',d:0.5},{n:'F4',d:0.5},{n:'Ab4',d:1},{n:'Bb4',d:0.5},{n:'Ab4',d:0.5},{n:'F4',d:1},
+  {n:'Eb4',d:0.5},{n:'C4',d:1.5},{n:null,d:1},
+  {n:'Ab4',d:0.5},{n:'Bb4',d:0.5},{n:'C5',d:1},{n:'Eb5',d:0.5},{n:'C5',d:0.5},{n:'Bb4',d:0.5},{n:'Ab4',d:1.5},
+];
+
+const chords = [
+  // Ab  Fm  Db  Eb (loop)
+  [220*0+207.65, 164.81*0+261.63],[207.65,261.63,311.13],
+];
+
+const tempo = 0.52; // seconds per beat
+let totalMelodyDur = melody.reduce((a,n)=>a+n.d,0) * tempo;
+
+function playTone(freq, startT, dur, vol=0.18, type='triangle') {
+  const osc = actx.createOscillator();
+  const g = actx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0, startT);
+  g.gain.linearRampToValueAtTime(vol, startT + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, startT + dur * 0.92);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(startT); osc.stop(startT + dur);
+  scheduledNodes.push(osc);
+}
+
+function playChord(freqs, startT, dur) {
+  freqs.forEach(f => playTone(f, startT, dur, 0.06, 'sine'));
+}
+
+// Simple bass line pattern
+const bassPattern = [207.65, 261.63, 311.13, 261.63]; // Ab, C, Eb, C
+
+function scheduleSong(offset=0) {
+  stopAllNodes();
+  const now = actx.currentTime + 0.05;
+  let t = now;
+  let beat = 0;
+  let skipTime = offset;
+
+  // Play melody
+  melody.forEach(({n, d}) => {
+    const dur = d * tempo;
+    if (skipTime > 0) { skipTime -= dur; t += dur; beat++; return; }
+    if (n) playTone(NOTE[n], t, dur * 0.88, 0.22, 'triangle');
+    // Bass note every beat
+    const bassF = bassPattern[beat % bassPattern.length];
+    playTone(bassF * 0.5, t, dur * 0.7, 0.1, 'sine');
+    t += dur; beat++;
+  });
+
+  songStartTime = actx.currentTime - offset;
+}
+
+function stopAllNodes() {
+  scheduledNodes.forEach(n => { try { n.stop(0); } catch(e){} });
+  scheduledNodes = [];
+}
+
+function getSongTime() {
+  return actx.currentTime - songStartTime;
+}
+
+function startSong(offset=0) {
+  if (!actx) initAudio();
+  if (actx.state === 'suspended') actx.resume();
+  scheduleSong(offset);
+  isPlaying = true;
+  songPauseOffset = offset;
+  updateUI(true);
+  trackProgress();
+}
+
+function pauseSong() {
+  songPauseOffset = Math.min(getSongTime(), totalMelodyDur);
+  stopAllNodes();
+  isPlaying = false;
+  updateUI(false);
+}
+
+function tog() {
+  if (isPlaying) pauseSong();
+  else startSong(songPauseOffset);
+}
+
+function trackProgress() {
+  cancelAnimationFrame(animFrame);
+  function loop() {
+    if (!isPlaying) return;
+    const cur = Math.min(getSongTime(), totalMelodyDur);
+    document.getElementById('ct').textContent = fmt(cur);
+    document.getElementById('tt').textContent = fmt(totalMelodyDur);
+    document.getElementById('pf').style.width = (cur/totalMelodyDur*100)+'%';
+    if (cur >= totalMelodyDur - 0.1) {
+      // loop
+      startSong(0);
+      return;
+    }
+    animFrame = requestAnimationFrame(loop);
+  }
+  animFrame = requestAnimationFrame(loop);
+}
+
+function updateUI(on) {
+  document.getElementById('ppb').textContent = on ? '⏸' : '▶';
+  document.querySelectorAll('.eqb').forEach(b => b.classList.toggle('p', !on));
+}
+
+function fmt(s) {
+  if (!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s/60); const sc = Math.floor(s%60);
+  return m+':'+(sc<10?'0':'')+sc;
+}
+
+document.getElementById('pbg').addEventListener('click', function(e) {
+  const ratio = e.offsetX / this.offsetWidth;
+  const seekTo = ratio * totalMelodyDur;
+  startSong(seekTo);
+});
+
+// Confetti
+function spawnConfetti(count, topPct) {
+  for(let i=0;i<count;i++){
+    const c=document.createElement('div'); c.className='cp';
+    c.style.cssText=`left:${Math.random()*100}vw;top:${topPct||'-20px'};background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*0.5}s;width:${7+Math.random()*7}px;height:${7+Math.random()*7}px;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(c);
+  }
+}
+
+function openIt() {
+  document.getElementById('cover').classList.add('hide');
+  setTimeout(()=>{
+    document.getElementById('cover').style.display='none';
+    document.getElementById('card').classList.add('on');
+    spawnConfetti(30, '-20px');
+    // Start music immediately on user tap!
+    document.getElementById('player').classList.add('on');
+    startSong(0);
+  }, 850);
+}
+
+function celebrate() {
+  document.getElementById('ty').style.display='block';
+  spawnConfetti(28, '35vh');
+}
+</script>
+</body>
+</html>
